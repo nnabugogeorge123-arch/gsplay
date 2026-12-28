@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
-import { BottomNav } from '@/components/BottomNav';
 import { TopBar } from '@/components/TopBar';
 import { SettingsDialog } from '@/components/SettingsDialog';
 import { UploadModal } from '@/components/upload/UploadModal';
@@ -68,8 +67,8 @@ function Shell() {
     >
       <Sidebar onOpenSettings={() => setSettingsOpen(true)} />
 
-      <main className="min-w-0 flex-1 pl-0 md:pl-rail-width">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-section px-gutter-md pt-gutter-lg pb-24 md:pb-gutter-lg lg:px-gutter-xl">
+      <main className="min-w-0 flex-1 pl-0 md:pl-24">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-section px-gutter-md pt-20 pb-gutter-lg md:pt-gutter-lg lg:px-gutter-xl">
           <TopBar />
 
           {status === 'loading' ? (
@@ -87,8 +86,6 @@ function Shell() {
           <Footer />
         </div>
       </main>
-
-      <BottomNav onOpenSettings={() => setSettingsOpen(true)} />
 
       <UploadModal />
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
