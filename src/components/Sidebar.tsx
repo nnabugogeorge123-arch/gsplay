@@ -13,7 +13,7 @@ export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
     <aside
       aria-label="Primary navigation"
-      className="fixed inset-y-0 left-0 z-40 flex w-rail-width flex-col items-center justify-between border-r border-secondary/20 bg-surface-container-low/95 py-gutter-lg backdrop-blur"
+      className="fixed inset-y-0 left-0 z-40 hidden w-rail-width flex-col items-center justify-between border-r border-secondary/20 bg-surface-container-low/95 py-gutter-lg backdrop-blur md:flex"
     >
       <div className="flex w-full flex-col items-center gap-gutter-xl">
         <NavLink

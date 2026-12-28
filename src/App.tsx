@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
+import { BottomNav } from '@/components/BottomNav';
 import { TopBar } from '@/components/TopBar';
 import { SettingsDialog } from '@/components/SettingsDialog';
 import { UploadModal } from '@/components/upload/UploadModal';
@@ -23,12 +24,12 @@ function LoadingStage() {
           className="absolute inset-0 bg-gradient-to-tr from-surface-container-low via-surface-container-high to-surface-container-low"
         />
       </div>
-      <div className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-6">
+      <div className="no-scrollbar flex gap-gutter-md overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0 lg:grid-cols-6">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="h-[58px] rounded-md bg-surface-container tile-glow-border" />
+          <div key={index} className="h-[58px] min-w-[132px] shrink-0 rounded-md bg-surface-container tile-glow-border md:min-w-0" />
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 md:gap-gutter-lg xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="h-[220px] rounded-md border border-secondary/15 bg-surface-container" />
         ))}
@@ -67,8 +68,8 @@ function Shell() {
     >
       <Sidebar onOpenSettings={() => setSettingsOpen(true)} />
 
-      <main className="min-w-0 flex-1 pl-rail-width">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-section px-gutter-md py-gutter-lg lg:px-gutter-xl">
+      <main className="min-w-0 flex-1 pl-0 md:pl-rail-width">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-section px-gutter-md pt-gutter-lg pb-24 md:pb-gutter-lg lg:px-gutter-xl">
           <TopBar />
 
           {status === 'loading' ? (
@@ -86,6 +87,8 @@ function Shell() {
           <Footer />
         </div>
       </main>
+
+      <BottomNav onOpenSettings={() => setSettingsOpen(true)} />
 
       <UploadModal />
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />

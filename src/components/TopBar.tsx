@@ -7,20 +7,21 @@ export function TopBar() {
   const isRemote = repositoryKind === 'supabase';
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-gutter-md">
-      <div className="flex flex-wrap items-center gap-gutter-md">
-        <span className="font-headline text-headline-md tracking-tight text-on-surface">
+    <header className="flex flex-wrap items-center justify-between gap-gutter-sm md:gap-gutter-md">
+      <div className="flex flex-wrap items-center gap-gutter-sm md:gap-gutter-md">
+        <span className="font-headline text-title-md tracking-tight text-on-surface md:text-headline-md">
           {profile.name}
         </span>
-        <span className="h-4 w-px bg-secondary/30" />
-        <span className="font-label text-label-sm text-on-surface-variant">
+        <span className="hidden h-4 w-px bg-secondary/30 md:block" />
+        <span className="hidden font-label text-label-sm text-on-surface-variant sm:inline">
           For Product Designers &amp; Developers
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-gutter-sm">
+      <div className="flex flex-wrap items-center gap-gutter-xs md:gap-gutter-sm">
         <Chip
           tone="neutral"
+          className="px-2.5 py-0.5 text-[11px] md:px-3 md:py-1 md:text-label-sm"
           icon={
             isRemote ? (
               <Database size={13} strokeWidth={2} aria-hidden />
@@ -32,7 +33,7 @@ export function TopBar() {
           {isRemote ? 'Supabase connected' : 'Saved on this device'}
         </Chip>
         {settings.availabilityBadge && (
-          <span className="inline-flex items-center gap-gutter-xs rounded-full border border-secondary/20 bg-surface-container px-3 py-1 font-label text-label-sm text-on-surface-variant">
+          <span className="inline-flex items-center gap-gutter-xs rounded-full border border-secondary/20 bg-surface-container px-2.5 py-0.5 font-label text-[11px] text-on-surface-variant md:px-3 md:py-1 md:text-label-sm">
             <span className="relative flex h-2 w-2">
               <span className="absolute inset-0 animate-ping rounded-full bg-success/70" />
               <span className="relative h-2 w-2 rounded-full bg-success" />

@@ -20,7 +20,7 @@ export function ServicesSection({ onTrackSelect }: { onTrackSelect: (type: Enqui
         <span className="font-label text-label-sm text-on-surface-variant">3 engagement tracks</span>
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-3 md:gap-gutter-lg">
         {SERVICE_TRACKS.map((track, index) => (
           <motion.article
             key={track.title}
@@ -71,7 +71,7 @@ export function ServicesSection({ onTrackSelect }: { onTrackSelect: (type: Enqui
 
       <div className="flex flex-col gap-gutter-md rounded-lg border border-secondary/20 bg-surface-container-low p-gutter-lg">
         <h3 className="font-title text-title-md text-on-surface">Skills &amp; stack</h3>
-        <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-4 md:gap-gutter-lg">
           {SKILL_GROUPS.map((group) => (
             <div key={group.label} className="flex flex-col gap-gutter-sm">
               <span className="font-label text-label-sm text-secondary">{group.label}</span>

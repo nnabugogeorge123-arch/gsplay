@@ -19,7 +19,7 @@ export function ViewBanner({ id, eyebrow, icon, title, description, actions }: V
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-      className="relative overflow-hidden rounded-lg border border-secondary/25 bg-surface-container p-gutter-xl shadow-2xl shadow-primary/10"
+      className="relative overflow-hidden rounded-lg border border-secondary/25 bg-surface-container p-5 shadow-2xl shadow-primary/10 md:p-gutter-xl"
     >
       <div
         aria-hidden

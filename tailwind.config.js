@@ -46,6 +46,7 @@ export default {
         'gutter-xl': '32px',
         section: '48px',
         'rail-width': '76px',
+        'safe-bottom': 'env(safe-area-inset-bottom, 0px)',
       },
       fontFamily: {
         display: ['"Plus Jakarta Sans"', 'sans-serif'],

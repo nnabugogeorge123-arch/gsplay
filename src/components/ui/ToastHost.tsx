@@ -9,7 +9,7 @@ export function ToastHost() {
   const Glyph = isError ? CircleAlert : CircleCheck;
 
   return (
-    <div className="pointer-events-none fixed bottom-gutter-lg right-gutter-lg z-[70] flex justify-end">
+    <div className="pointer-events-none fixed inset-x-gutter-md bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-[70] flex justify-center md:inset-x-auto md:bottom-gutter-lg md:right-gutter-lg md:justify-end">
       <AnimatePresence mode="wait">
         <motion.div
           key={toast.id}

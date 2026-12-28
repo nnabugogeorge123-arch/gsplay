@@ -23,7 +23,7 @@ export function CategoryTiles({ active, counts, onSelect }: CategoryTilesProps) 
     <div
       role="group"
       aria-label="Filter showcase by category"
-      className="grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-6"
+      className="no-scrollbar flex snap-x gap-gutter-md overflow-x-auto pb-2 md:grid md:snap-none md:grid-cols-3 md:overflow-visible md:pb-0 lg:grid-cols-6"
     >
       {CATEGORY_TILES.map((tile) => {
         const isActive = active === tile.key;
@@ -39,7 +39,7 @@ export function CategoryTiles({ active, counts, onSelect }: CategoryTilesProps) 
             whileTap={{ scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             className={cn(
-              'tile-glow-border group relative flex cursor-pointer touch-manipulation select-none items-center justify-center gap-gutter-sm rounded-md p-gutter-md transition-shadow duration-state-change',
+              'tile-glow-border group relative flex min-w-[132px] shrink-0 cursor-pointer touch-manipulation select-none snap-start items-center justify-center gap-gutter-sm rounded-md p-gutter-md transition-shadow duration-state-change md:min-w-0 md:shrink',
               isActive
                 ? 'border border-secondary shadow-glow'
                 : 'border border-secondary/25 hover:border-secondary/70 hover:shadow-glow-soft',
