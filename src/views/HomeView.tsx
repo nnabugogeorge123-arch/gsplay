@@ -43,8 +43,9 @@ export function HomeView() {
         }}
         onEdit={(id) => openUpload('website', id)}
         onRemove={(id) => {
-          removeProject(id);
-          notify('Project removed from the showcase.');
+          void removeProject(id).then((removed) => {
+            if (removed) notify('Project removed from the showcase.');
+          });
         }}
         onAdd={() => openUpload('website')}
       />

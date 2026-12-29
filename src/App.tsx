@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { TopBar } from '@/components/TopBar';
+import { AuthDialog } from '@/components/AuthDialog';
 import { SettingsDialog } from '@/components/SettingsDialog';
 import { UploadModal } from '@/components/upload/UploadModal';
 import { ToastHost } from '@/components/ui/ToastHost';
@@ -53,8 +54,9 @@ function Footer() {
 }
 
 function Shell() {
-  const { settings, status } = useShowcase();
+  const { settings, status, loadError, refresh } = useShowcase();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -69,7 +71,25 @@ function Shell() {
 
       <main className="min-w-0 flex-1 pl-0 md:pl-24">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-section px-gutter-md pt-20 pb-gutter-lg md:pt-gutter-lg lg:px-gutter-xl">
-          <TopBar />
+          <TopBar onOpenAuth={() => setAuthOpen(true)} />
+
+          {status === 'error' && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-gutter-md rounded-md border border-error/40 bg-error/10 p-gutter-md"
+            >
+              <span className="font-body text-body-md text-on-surface">
+                Supabase could not be read. {loadError}
+              </span>
+              <button
+                type="button"
+                onClick={refresh}
+                className="cursor-pointer touch-manipulation select-none rounded border border-secondary/40 bg-surface-container px-gutter-md py-2 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-secondary"
+              >
+                Retry connection
+              </button>
+            </div>
+          )}
 
           {status === 'loading' ? (
             <LoadingStage />
@@ -88,6 +108,7 @@ function Shell() {
       </main>
 
       <UploadModal />
+      <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <ToastHost />
     </div>

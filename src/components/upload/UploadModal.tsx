@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BadgeCheck, Globe } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
+import { AuthPanel } from '@/components/AuthPanel';
 import { WebsiteForm } from './WebsiteForm';
 import { CertificateForm } from './CertificateForm';
 import { useShowcase } from '@/store/ShowcaseContext';
@@ -14,9 +15,10 @@ const TABS: { key: UploadTab; label: string; icon: typeof Globe }[] = [
 ];
 
 export function UploadModal() {
-  const { upload, closeUpload, projects } = useShowcase();
+  const { upload, closeUpload, projects, requiresAuth, session, authReady } = useShowcase();
   const navigate = useNavigate();
   const [tab, setTab] = useState<UploadTab>(upload.tab);
+  const needsAuth = requiresAuth && (!authReady || !session);
 
   const editing = upload.editingProjectId
     ? projects.find((project) => project.id === upload.editingProjectId) ?? null
@@ -75,7 +77,18 @@ export function UploadModal() {
       </div>
 
       {tab === 'website' ? (
-        <WebsiteForm key={editing?.id ?? 'new-project'} editing={editing} onDone={finish} />
+        needsAuth ? (
+          <div className="flex flex-col gap-gutter-md">
+            <p className="font-body text-body-md text-on-surface-variant">
+              {authReady
+                ? 'Uploads write a row to the Supabase projects table stamped with your user id, so only you can edit or delete them afterwards.'
+                : 'Checking your Supabase session…'}
+            </p>
+            {authReady && <AuthPanel />}
+          </div>
+        ) : (
+          <WebsiteForm key={editing?.id ?? 'new-project'} editing={editing} onDone={finish} />
+        )
       ) : (
         <CertificateForm key="new-certification" onDone={finish} />
       )}

@@ -5,6 +5,7 @@ import { Thumbnail } from '@/components/ui/Thumbnail';
 import { formatRelative, initialsOf } from '@/lib/format';
 import { safeUrl } from '@/lib/sanitize';
 import { cn } from '@/lib/cn';
+import { useShowcase } from '@/store/ShowcaseContext';
 import type { ShowcaseProject } from '@/types';
 
 interface ProjectCardProps {
@@ -23,6 +24,8 @@ export const ProjectCard = forwardRef<HTMLElement, ProjectCardProps>(function Pr
   ref,
 ) {
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const { canManage, requiresAuth } = useShowcase();
+  const isOwner = canManage(project);
   const outbound = safeUrl(project.url);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -108,28 +111,32 @@ export const ProjectCard = forwardRef<HTMLElement, ProjectCardProps>(function Pr
                   <ArrowUpRight size={15} aria-hidden />
                 </a>
               )}
-              <button
-                type="button"
-                aria-label={`Edit ${project.title}`}
-                className={ACTION_BUTTON}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onEdit(project.id);
-                }}
-              >
-                <PencilLine size={15} aria-hidden />
-              </button>
-              <button
-                type="button"
-                aria-label={`Remove ${project.title}`}
-                className={cn(ACTION_BUTTON, 'hover:border-error/60 hover:text-error')}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setConfirmingRemoval(true);
-                }}
-              >
-                <Trash2 size={15} aria-hidden />
-              </button>
+              {isOwner && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={`Edit ${project.title}`}
+                    className={ACTION_BUTTON}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onEdit(project.id);
+                    }}
+                  >
+                    <PencilLine size={15} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${project.title}`}
+                    className={cn(ACTION_BUTTON, 'hover:border-error/60 hover:text-error')}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setConfirmingRemoval(true);
+                    }}
+                  >
+                    <Trash2 size={15} aria-hidden />
+                  </button>
+                </>
+              )}
             </>
           )}
         </div>
@@ -145,6 +152,11 @@ export const ProjectCard = forwardRef<HTMLElement, ProjectCardProps>(function Pr
           <span>{project.tags[0] ?? 'Web build'}</span>
           <span className="h-1 w-1 rounded-full bg-on-surface-variant/40" />
           <span>{formatRelative(project.createdAt)}</span>
+          {requiresAuth && isOwner && (
+            <span className="ml-auto rounded-full border border-secondary/40 bg-primary/20 px-2 py-0.5 text-secondary">
+              Yours
+            </span>
+          )}
         </footer>
       </div>
     </motion.article>

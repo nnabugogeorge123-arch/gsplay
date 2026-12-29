@@ -38,10 +38,13 @@ export function removeKey(key: string): void {
 }
 
 const SHOWCASE_PREFIX = 'gsplay.v1.';
+const CONNECTION_KEY = 'gsplay.v1.connection';
 
 export function listShowcaseKeys(): string[] {
   try {
-    return Object.keys(window.localStorage).filter((key) => key.startsWith(SHOWCASE_PREFIX));
+    return Object.keys(window.localStorage).filter(
+      (key) => key.startsWith(SHOWCASE_PREFIX) && key !== CONNECTION_KEY,
+    );
   } catch {
     return [];
   }

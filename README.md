@@ -2,8 +2,8 @@
 
 A desktop-first, Disney+-inspired showcase shell for one operator working across design and delivery:
 a hero stage for the featured build, a filterable project grid, a services/enquiry desk, a
-certification vault and an editable profile — all editable in the browser, persisted locally, and
-ready to swap onto Supabase.
+certification vault and an editable profile. Projects live in Supabase Postgres — public to read,
+owner-only to change — with a device-storage fallback when no project is connected.
 
 ## Stack
 
@@ -14,7 +14,7 @@ ready to swap onto Supabase.
 | Icons | lucide-react |
 | Motion | framer-motion 11 (hover scale, layout animations, shared rail indicator) |
 | Routing | react-router-dom 6 — `/`, `/services`, `/certifications`, `/profile` |
-| Persistence | `localStorage` by default, Supabase Postgres when env vars are present |
+| Persistence | Supabase Postgres (`projects`) + Supabase Auth; device storage when unconnected |
 
 ## Run it
 
@@ -25,53 +25,67 @@ npm run build      # tsc -b && vite build -> dist/
 npm run preview    # serve the production build on :4178
 ```
 
-Copy `.env.example` to `.env` only if you want Supabase; leave it blank to stay on
-`localStorage`. Restart `npm run dev` after changing any `VITE_*` value.
+Connect Supabase either at build time (copy `.env.example` to `.env`, set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY`, restart `npm run dev`) or at runtime from **Settings → Connect Supabase**.
+Run `supabase/schema.sql` in the SQL editor first. With no connection the app runs on device
+storage and the top bar reads `Saved on this device`.
 
 ## What's in the shell
 
-- **Slim fixed left rail (76 px)** — Home, Upload Website, Services, Certifications, Profile,
-  Settings / Admin. Tooltips on hover, a `layoutId` bar slides to the active item, and the
-  keyboard reaches every control.
+- **Navigation** — a slim fixed left rail on desktop (80 px, tooltips, a `layoutId` bar slides to
+  the active item); below `md` it becomes a slide-out drawer behind a top-left menu button, with a
+  blurred backdrop, Escape/backdrop close and auto-close on navigation.
 - **Hero stage** — the featured project renders full-bleed with a category pill, description,
   `Open live site`, `Preview live` (sandboxed `<iframe>`, with a "this host may block framing"
   hint for Figma/Drive) and `Feature / Unfeature`. Clicking any card in the grid re-targets the
   hero.
 - **Category tiles** — All / Services / Webs / APP / Figma Prototypes / Certifications, glowing
   border on hover and active state.
-- **Project grid** — edit and remove inline (remove needs a second click to confirm). Thumbnail
-  accepts an image file, a pasted URL or falls back to a generated monogram.
+- **Project grid** — edit and remove inline for rows you own (remove needs a second click to
+  confirm). Thumbnail accepts an image URL or falls back to a generated monogram.
 - **Services & enquiries** — capability cards plus an enquiry form (name, email, enquiry type,
   project details) that validates inline and switches to a confirmation state on submit.
 - **Certifications** — track chips (filter), a preview modal, and download of the stored
   attachment. Sample rows are labelled as samples.
 - **Profile** — inline edit for name, role, location, availability, bio and quick links.
 - **Settings / Admin** — availability badge toggle, ambient glow toggle, hero project picker,
-  storage status, JSON export, and a guarded reset.
+  Supabase connection panel, session status, JSON export, and a guarded device-data reset.
 
 ## Data model
 
-Five collections, mirrored one-to-one between `localStorage` and Postgres:
+Projects live in Postgres; the rest of the workspace stays on the device:
 
-| Key | Contents |
+| Store | Contents |
 | --- | --- |
-| `gsplay.v1.projects` | showcase builds (url, category, thumbnail, tags, featured flag) |
+| Supabase `projects` | showcase builds (title, category, url, thumbnail, tags, `user_id`, `created_at`) |
 | `gsplay.v1.certifications` | credential metadata + inline `attachment` data URL |
 | `gsplay.v1.enquiries` | captured form submissions |
 | `gsplay.v1.profile` | identity, bio, quick links |
 | `gsplay.v1.settings` | availability badge, ambient glow, featured project id |
+| `gsplay.v1.connection` | runtime Supabase URL + anon key (never exported or reset) |
+| `gsplay.v1.projects` | device-mode fallback, used only when Supabase is not connected |
 
 `src/lib/repository.ts` defines the `ShowcaseRepository` seam. `localRepository` implements it
-against `localStorage`; `supabaseRepository` implements it against the schema in
-`supabase/schema.sql` and is pulled in with a dynamic import, so the Supabase client stays out of
-the main bundle (it builds as its own ~236 kB chunk). With credentials set, `createRepository()`
-returns the Supabase implementation and the app is otherwise unchanged.
+against `localStorage`; `supabaseRepository` reads `projects` publicly with
+`.select('*').order('created_at', { ascending: false })`, inserts with `user_id: session.user.id`,
+and targets `.eq('id', project.id)` for updates and deletes. Both the repository and RLS enforce
+ownership, and the UI hides Edit / Delete unless `session?.user?.id === project.user_id`. The
+Supabase SDK is pulled in with a dynamic import, so it stays out of the main bundle (~233 kB chunk).
+
+Mutations are optimistic: the grid updates immediately and rolls back with an error toast if
+Supabase rejects the write.
 
 ```sql
--- supabase/schema.sql creates gsplay_projects / _certifications / _enquiries / _profile / _settings
--- RLS is on: showcase rows are public-read, enquiries are public-insert,
--- owner writes are gated on auth.uid() = owner_id.
+-- supabase/schema.sql creates public.projects with user_id -> auth.users
+-- RLS: public select; insert/update/delete gated on auth.uid() = user_id.
 ```
+
+## Auth
+
+`Sign in` in the top bar (and the gate inside the upload modal) uses Supabase email + password
+auth. Sessions persist and refresh automatically; signing out leaves the showcase fully readable.
+Creating an account from the UI works when email confirmations are disabled, otherwise the panel
+asks you to confirm the email before signing in.
 
 ## Certificate uploads
 

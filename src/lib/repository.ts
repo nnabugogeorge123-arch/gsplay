@@ -13,6 +13,7 @@ import {
   sampleProjects,
 } from '@/data/samples';
 import { readJson, writeJson } from './localStore';
+import { hasSupabaseConfig } from './supabaseConnection';
 
 export type RepositoryKind = 'local' | 'supabase';
 
@@ -23,7 +24,8 @@ export type RepositoryKind = 'local' | 'supabase';
 export interface ShowcaseRepository {
   readonly kind: RepositoryKind;
   load(): Promise<ShowcaseData>;
-  putProject(project: ShowcaseProject): Promise<void>;
+  createProject(project: ShowcaseProject): Promise<void>;
+  updateProject(project: ShowcaseProject): Promise<void>;
   removeProject(id: string): Promise<void>;
   putCertification(certification: Certification): Promise<void>;
   removeCertification(id: string): Promise<void>;
@@ -48,22 +50,44 @@ function ensureCollection<T>(key: string, samples: T[]): T[] {
   return samples;
 }
 
+export interface DeviceWorkspace {
+  certifications: Certification[];
+  enquiries: Enquiry[];
+  profile: Profile;
+  settings: Settings;
+}
+
+/** Certificates, enquiries and workspace preferences stay on the device in both modes. */
+export function loadDeviceWorkspace(): DeviceWorkspace {
+  return {
+    certifications: ensureCollection(KEYS.certifications, sampleCertifications),
+    enquiries: readJson<Enquiry[]>(KEYS.enquiries, []),
+    profile: { ...defaultProfile, ...readJson<Partial<Profile>>(KEYS.profile, {}) },
+    settings: { ...defaultSettings, ...readJson<Partial<Settings>>(KEYS.settings, {}) },
+  };
+}
+
 export const localRepository: ShowcaseRepository = {
   kind: 'local',
 
   async load() {
     return {
       projects: ensureCollection(KEYS.projects, sampleProjects),
-      certifications: ensureCollection(KEYS.certifications, sampleCertifications),
-      enquiries: readJson<Enquiry[]>(KEYS.enquiries, []),
-      profile: { ...defaultProfile, ...readJson<Partial<Profile>>(KEYS.profile, {}) },
-      settings: { ...defaultSettings, ...readJson<Partial<Settings>>(KEYS.settings, {}) },
+      ...loadDeviceWorkspace(),
     };
   },
 
-  async putProject(project) {
+  async createProject(project) {
     const current = ensureCollection(KEYS.projects, sampleProjects);
     writeJson(KEYS.projects, [project, ...current.filter((row) => row.id !== project.id)]);
+  },
+
+  async updateProject(project) {
+    const current = ensureCollection(KEYS.projects, sampleProjects);
+    writeJson(
+      KEYS.projects,
+      current.map((row) => (row.id === project.id ? project : row)),
+    );
   },
 
   async removeProject(id) {
@@ -98,9 +122,7 @@ export const localRepository: ShowcaseRepository = {
   },
 };
 
-export function hasSupabaseConfig(): boolean {
-  return Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
-}
+export { hasSupabaseConfig };
 
 export async function createRepository(): Promise<ShowcaseRepository> {
   if (!hasSupabaseConfig()) return localRepository;

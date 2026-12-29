@@ -28,6 +28,7 @@ export interface ShowcaseProject {
   thumbnail: string;
   tags: string[];
   isSample: boolean;
+  userId: string | null;
   createdAt: string;
 }
 
@@ -92,7 +93,7 @@ export interface ShowcaseData {
   settings: Settings;
 }
 
-export type NewProject = Omit<ShowcaseProject, 'id' | 'createdAt' | 'isSample'>;
+export type NewProject = Omit<ShowcaseProject, 'id' | 'createdAt' | 'isSample' | 'userId'>;
 
 export type NewCertification = Omit<
   Certification,

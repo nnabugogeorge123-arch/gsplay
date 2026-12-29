@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Globe, Link2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +14,7 @@ interface WebsiteFormProps {
 }
 
 export function WebsiteForm({ editing, onDone }: WebsiteFormProps) {
-  const { addProject, updateProject, notify } = useShowcase();
+  const { addProject, updateProject, notify, requiresAuth, session } = useShowcase();
   const [title, setTitle] = useState(editing?.title ?? '');
   const [category, setCategory] = useState<ProjectCategory>(editing?.category ?? 'Webs');
   const [url, setUrl] = useState(editing?.url ?? '');
@@ -23,9 +23,12 @@ export function WebsiteForm({ editing, onDone }: WebsiteFormProps) {
   const [thumbnail, setThumbnail] = useState(editing?.thumbnail ?? '');
   const [tags, setTags] = useState(editing?.tags.join(', ') ?? '');
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
+  const busyRef = useRef(false);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (busyRef.current) return;
     const cleanTitle = title.trim();
     const resolvedUrl = safeUrl(url);
     if (!cleanTitle) return setError('Give the project a title.');
@@ -48,11 +51,20 @@ export function WebsiteForm({ editing, onDone }: WebsiteFormProps) {
       tags: tagList.length ? tagList : [category],
     };
 
+    busyRef.current = true;
+    setPending(true);
+    setError('');
     if (editing) {
-      updateProject({ ...editing, ...payload });
+      const saved = await updateProject({ ...editing, ...payload });
+      busyRef.current = false;
+      setPending(false);
+      if (!saved) return;
       notify(`Updated “${cleanTitle}”.`);
     } else {
-      addProject(payload);
+      const created = await addProject(payload);
+      busyRef.current = false;
+      setPending(false);
+      if (!created) return;
       notify(`“${cleanTitle}” is now featured on the hero stage.`);
     }
     onDone();
@@ -157,14 +169,16 @@ export function WebsiteForm({ editing, onDone }: WebsiteFormProps) {
       <footer className="mt-gutter-xs flex flex-col gap-gutter-md border-t border-secondary/15 pt-gutter-md sm:flex-row sm:items-center sm:justify-between">
         <span className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant">
           <ShieldCheck size={14} className="text-secondary" aria-hidden />
-          Saved locally — swap to Supabase in one file
+          {requiresAuth
+            ? `Publishing to Supabase as ${session?.user.email ?? 'you'}`
+            : 'Saved on this device'}
         </span>
         <div className="flex items-center gap-gutter-sm">
           <Button type="button" variant="ghost" size="sm" onClick={onDone}>
             Cancel
           </Button>
-          <Button type="submit" size="sm" leading={<Globe size={15} aria-hidden />}>
-            {editing ? 'Save changes' : 'Feature on hero'}
+          <Button type="submit" size="sm" disabled={pending} leading={<Globe size={15} aria-hidden />}>
+            {pending ? 'Saving…' : editing ? 'Save changes' : 'Feature on hero'}
           </Button>
         </div>
       </footer>

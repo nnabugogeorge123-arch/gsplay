@@ -25,6 +25,7 @@ export const sampleProjects: ShowcaseProject[] = [
     thumbnail: '/images/pitacua-laundry.jpg',
     tags: ['Next.js', 'Tailwind CSS', 'Stripe', 'Figma'],
     isSample: true,
+    userId: null,
     createdAt: '2026-01-12T09:00:00.000Z',
   },
   {
@@ -38,6 +39,7 @@ export const sampleProjects: ShowcaseProject[] = [
     thumbnail: '/images/nero-interio.jpg',
     tags: ['React', 'GSAP', 'Headless CMS', 'Figma'],
     isSample: true,
+    userId: null,
     createdAt: '2025-11-28T09:00:00.000Z',
   },
   {
@@ -51,6 +53,7 @@ export const sampleProjects: ShowcaseProject[] = [
     thumbnail: '/images/gsplay-app.jpg',
     tags: ['React Native', 'TypeScript', 'Expo', 'Motion'],
     isSample: true,
+    userId: null,
     createdAt: '2025-10-06T09:00:00.000Z',
   },
   {
@@ -64,6 +67,7 @@ export const sampleProjects: ShowcaseProject[] = [
     thumbnail: '/images/figma-design-system.jpg',
     tags: ['Figma Variables', 'Tokens Studio', 'Tailwind CSS'],
     isSample: true,
+    userId: null,
     createdAt: '2026-02-02T09:00:00.000Z',
   },
 ];
